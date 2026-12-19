@@ -1,0 +1,1749 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#203b33">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ハウジング・オークラ">
+<title>ハウジング・オークラ｜物件情報公開サイト</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{
+  --ink:#24332f;
+  --muted:#68736f;
+  --line:#d8dfdc;
+  --bg:#f4f6f5;
+  --green:#203b33;
+  --green-dark:#172b25;
+  --pale:#e9efec;
+  --white:#fff;
+  --safe-bottom:env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.58 system-ui,-apple-system,"Noto Sans JP","Hiragino Kaku Gothic ProN",sans-serif;overscroll-behavior-y:none}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff;color:var(--ink);font-weight:650;transition:all .15s ease;touch-action:manipulation}
+button:hover:not(:disabled){background:#f7f9f8;border-color:#b5c2bd}
+button:active:not(:disabled){transform:scale(.985)}
+button.primary{background:var(--green);border-color:var(--green);color:#fff}
+button.primary:hover:not(:disabled){background:var(--green-dark)}
+button.danger{color:#9e2a2b;border-color:#e6caca;background:#fffafa}
+button.danger:hover:not(:disabled){background:#fceeee}
+button.sm{padding:6px 11px;font-size:12px;border-radius:8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd4d0;border-radius:10px;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px #203b3314}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+
+/* App Header */
+header{background:#fff;border-bottom:1px solid var(--line);padding:12px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:30;backdrop-filter:blur(8px);background:rgba(255,255,255,.96)}
+.brand{font-weight:800;letter-spacing:.04em;display:flex;align-items:center;gap:10px;font-size:16px}
+.brand-icon{width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:900;font-size:15px;letter-spacing:0;flex-shrink:0}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.02em}
+
+/* Login & Signup Card */
+.auth-wrap{padding:16px;min-height:calc(100vh - 120px);display:grid;place-items:center}
+.login{max-width:480px;width:100%;background:#fff;padding:28px;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 32px #1c332612}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:5px;border-radius:12px;margin:14px 0 18px;border:1px solid var(--line)}
+.auth-tabs button{border:none;background:transparent;padding:9px;border-radius:9px;font-size:14px;color:var(--muted)}
+.auth-tabs button.active{background:#fff;color:var(--green);box-shadow:0 2px 6px #182b2512}
+
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+
+/* Main Workspace */
+.wrap{max-width:1280px;margin:22px auto;padding:0 20px}
+.layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 2px 10px #182b2506}
+.property-list{display:grid;gap:8px;max-height:620px;overflow:auto;margin-top:12px;padding-right:2px}
+.prop{width:100%;text-align:left;padding:13px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.prop:hover{border-color:#9eb0a9;background:#fafcfb}
+.prop.active{background:var(--pale);border-color:#829b90;box-shadow:inset 3px 0 0 var(--green)}
+.prop strong{display:block;font-size:14.5px}
+.prop small{display:block;color:var(--muted);margin-top:3px;font-size:12px}
+
+/* Status Badges */
+.status{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 10px;font-size:11.5px;font-weight:750;background:#e5f2e9;color:#24633c;white-space:nowrap}
+.status.pending{background:#fff2d8;color:#815c13}
+.status.closed{background:#f1e6e6;color:#8b3f3f}
+.status.info{background:#e7eff5;color:#234f73}
+
+/* Property Tabs */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.tabs button{min-height:56px;line-height:1.3;padding:8px 6px;font-size:13.5px}
+.tabs button.active{background:var(--pale);border-color:#8da59a;color:var(--green);box-shadow:inset 0 -2px 0 var(--green)}
+
+.admin-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap}
+.admin-tabs button.active{background:var(--green);border-color:var(--green);color:#fff}
+
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.info{background:#f7f9f8;border:1px solid #eaefed;border-radius:10px;padding:10px 12px}
+.info small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.info b{font-size:14px;display:block}
+.action-area{background:#f7f8f7;border:1px solid #e6ece9;border-radius:12px;padding:16px;min-height:175px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{background:#f0f4f2;border:1px solid var(--line);padding:11px 14px;border-radius:10px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+
+/* Thread & Messages */
+.thread-box{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.thread-list{display:grid;gap:10px;max-height:300px;overflow:auto;margin-bottom:12px;padding:2px}
+.msg-item{padding:10px 13px;border-radius:11px;font-size:13.5px;border:1px solid var(--line);background:#fff}
+.msg-item.broker{background:#f2f6f4;border-color:#d2ded8;margin-left:16px}
+.msg-item.admin{background:#fff;border-left:3px solid var(--green);margin-right:16px}
+.msg-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+
+/* AI Panel */
+.ai-panel{margin-top:18px;background:#fbfcfb;border:1px solid #cfd9d4}
+.ai-messages{display:grid;gap:11px;margin:14px 0;max-height:340px;overflow:auto;padding:4px}
+.ai-user{justify-self:end;max-width:86%;background:#e4ece8;padding:11px 14px;border-radius:14px 14px 3px 14px;font-size:14px}
+.ai-bot{justify-self:start;max-width:95%;border:1px solid #d4ddd9;background:#fff;padding:13px 15px;border-radius:14px 14px 14px 3px;font-size:14px;box-shadow:0 2px 6px #182b2506}
+.citation-box{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px}
+.citation-tag{display:inline-flex;align-items:center;gap:4px;background:#eef3f1;border:1px solid #ccd7d2;color:var(--green);font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:6px}
+
+/* Document Card */
+.doc-card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.doc-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;background:var(--pale);color:var(--green)}
+.doc-badge.sec{background:#eef1f6;color:#2c4870}
+
+/* Modal & Table */
+.modal-back{position:fixed;inset:0;background:#10221dcc;display:grid;place-items:center;padding:16px;z-index:60;backdrop-filter:blur(2px)}
+.modal{background:#fff;border-radius:16px;padding:22px;max-width:600px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 16px 40px #0b191540}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:10px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f7f9f8;font-weight:700;color:var(--muted);font-size:12px}
+
+/* Checkboxes */
+.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}
+.check-item{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);padding:8px 10px;border-radius:9px;font-size:13px;cursor:pointer;margin:0;font-weight:500}
+.check-item input{width:auto;margin:0}
+
+/* Mobile Bottom App Navigation */
+.mobile-nav{display:none}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:28px 16px calc(28px + var(--safe-bottom))}
+
+@media(max-width:840px){
+  .layout{grid-template-columns:1fr}
+  .property-list{max-height:290px}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  header{padding:11px 14px}
+  .desktop-only{display:none!important}
+  .wrap{margin:14px auto;padding:0 12px 76px}
+  .grid2,.grid3,.detail-grid,.check-grid{grid-template-columns:1fr}
+  .login{padding:22px 18px}
+  .mobile-nav{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:1fr;
+    position:fixed;
+    bottom:0;left:0;right:0;
+    background:rgba(255,255,255,.97);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    padding:6px 8px calc(6px + var(--safe-bottom));
+    z-index:45;
+    box-shadow:0 -4px 16px #182b250d;
+  }
+  .mobile-nav button{
+    border:none;background:transparent;padding:6px 4px;border-radius:8px;
+    display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);font-weight:600;
+  }
+  .mobile-nav button.active{color:var(--green);background:var(--pale)}
+  .mobile-nav svg{width:20px;height:20px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">HO</div>
+    <div>ハウジング・オークラ<small>物件情報｜一般公開</small></div>
+  </div>
+  <div id="headerActions" class="row">
+    <span class="muted desktop-only" id="companyLabel"></span>
+    <button id="installAppBtn" class="sm hidden" onclick="promptInstallApp()">アプリ追加</button>
+    <button id="publicAdminLoginBtn" class="sm" onclick="adminLoginPrompt()">管理者ログイン</button>
+    <button id="brokerNavBtn" class="sm hidden desktop-only" onclick="switchWorkspace('broker')">物件一覧</button>
+    <button id="adminBtn" class="sm desktop-only" onclick="switchWorkspace('admin')">管理画面</button>
+    <button class="sm hidden" id="adminLogoutBtn" onclick="logout()">管理者ログアウト</button>
+  </div>
+</header>
+
+<!-- 認証画面（ログイン ＋ 仲介会社セルフアカウント作成） -->
+<section id="loginView" class="auth-wrap hidden">
+  <div class="login">
+    <div class="muted" style="letter-spacing:.08em;font-weight:700;font-size:11px">REGISTERED BROKERS ONLY</div>
+    <h1 id="authHeading">ログイン</h1>
+    <p class="muted" id="authSub">管理者専用のログイン機能です。</p>
+
+    <div class="auth-tabs">
+      <button id="tabLoginBtn" class="active" onclick="switchAuthMode('login')">ログイン</button>
+      <button id="tabSignupBtn" onclick="switchAuthMode('signup')">新規アカウント作成</button>
+    </div>
+
+    <!-- ログインフォーム -->
+    <div id="loginFormPane">
+      <label>会社ID</label>
+      <input id="loginId" value="broker001" autocomplete="username" onkeydown="if(event.key==='Enter')login()">
+      <label>パスワード</label>
+      <input id="loginPw" type="password" value="demo1234" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+      <button class="primary" style="width:100%;margin-top:18px;padding:12px" onclick="login()">ログイン</button>
+      <p id="loginError" class="muted" style="color:#a33;font-weight:600;margin-top:8px"></p>
+
+      <div class="notice" style="margin-top:16px;line-height:1.7">
+        <b>初期アカウント案内：</b><br>
+        ・仲介会社1：<b>broker001 / demo1234</b>（デモ仲介会社）<br>
+        ・仲介会社2：<b>broker002 / demo1234</b>（オークラパートナー不動産）<br>
+        ・管理者専用：<b>admin / admin1234</b>（ハウジング・オークラ管理者）<br>
+        <span class="muted">※「新規アカウント作成」タブから新しい仲介会社アカウントも作成できます。</span>
+      </div>
+    </div>
+
+    <!-- 新規アカウント作成フォーム -->
+    <div id="signupFormPane" class="hidden">
+      <label>会社名（商号） *</label>
+      <input id="regCompany" placeholder="例：株式会社青山リアルエステート">
+      <div class="grid2">
+        <div>
+          <label>宅建業免許番号 *</label>
+          <input id="regLicense" placeholder="例：東京都知事(3)第98765号">
+        </div>
+        <div>
+          <label>ご担当者名 *</label>
+          <input id="regContact" placeholder="例：山田 太郎">
+        </div>
+      </div>
+      <div class="grid2">
+        <div>
+          <label>メールアドレス *</label>
+          <input id="regEmail" type="email" placeholder="例：yamada@example.co.jp">
+        </div>
+        <div>
+          <label>電話番号 *</label>
+          <input id="regPhone" type="tel" placeholder="例：03-1234-5678">
+        </div>
+      </div>
+      <label>希望する会社ID（半角英数字 4〜20文字） *</label>
+      <input id="regId" placeholder="例：aoyama01" autocomplete="off">
+      <div class="grid2">
+        <div>
+          <label>パスワード（6文字以上） *</label>
+          <input id="regPw" type="password" placeholder="6文字以上の英数字">
+        </div>
+        <div>
+          <label>パスワード（確認用） *</label>
+          <input id="regPwConfirm" type="password" placeholder="もう一度入力">
+        </div>
+      </div>
+      <p id="signupError" class="muted" style="color:#a33;font-weight:600;margin-top:8px"></p>
+      <button class="primary" style="width:100%;margin-top:12px;padding:12px" onclick="registerBroker()">アカウントを作成して登録する</button>
+      <div class="notice" style="margin-top:12px;font-size:12px" id="signupPolicyNotice"></div>
+    </div>
+  </div>
+</section>
+
+<!-- アプリ本体 -->
+<main id="appView" class="wrap hidden">
+
+  <!-- 仲介会社ワークスペース -->
+  <div class="wrap" style="margin-bottom:0"><div class="notice"><b>一般公開ページ</b>：ログイン・会員登録なしで掲載物件を閲覧できます。管理機能は管理者ログイン後に利用できます。</div></div>
+<div id="brokerWorkspace">
+    <div class="row between" style="margin-bottom:16px;align-items:end;flex-wrap:wrap;gap:8px">
+      <div>
+        <div class="muted" style="font-size:11px;font-weight:700;letter-spacing:.06em">BROKER DESK</div>
+        <h1>物件お問い合わせ</h1>
+        <div class="muted">物件を選択して、資料請求・内見依頼・お問い合わせ・AI資料照会ができます。</div>
+      </div>
+      <span class="status">ログイン中</span>
+    </div>
+
+    <div class="layout">
+      <!-- 物件一覧パネル -->
+      <aside class="panel" id="propertyListPanel">
+        <div class="row between" style="margin-bottom:10px">
+          <h2 style="margin:0">物件を選ぶ</h2>
+          <span class="muted">掲載物件 <b><span id="count">0</span>件</b></span>
+        </div>
+        <input id="search" placeholder="物件名・物件コード・所在地・駅名で検索" oninput="renderList()">
+        <div class="grid2" style="margin-top:8px">
+          <select id="kindFilter" onchange="renderList()">
+            <option value="">すべての区分</option>
+            <option>販売物件</option>
+            <option>仕入検討物件</option>
+          </select>
+          <select id="statusFilter" onchange="renderList()">
+            <option value="">すべての状況</option>
+            <option>販売中</option>
+            <option>商談中</option>
+            <option>成約済み</option>
+          </select>
+        </div>
+        <div id="propertyList" class="property-list"></div>
+      </aside>
+
+      <!-- 物件詳細・資料請求・AIチャットパネル -->
+      <section class="panel" id="propertyDetailPanel">
+        <div class="muted" style="font-size:12px">選択中の物件</div>
+        <div class="row between" style="flex-wrap:wrap;gap:8px">
+          <h2 id="selectedName" style="margin:2px 0 10px;font-size:20px">物件を選択してください</h2>
+          <span id="selectedStatus"></span>
+        </div>
+
+        <div id="propertyDetails" class="hidden">
+          <div class="detail-grid" id="detailGrid"></div>
+
+          <div class="tabs">
+            <button class="active" data-tab="status" onclick="setTab('status')">販売状況</button>
+            <button data-tab="plan" onclick="setTab('plan')">販売図面請求<br><small>（一次資料）</small></button>
+            <button data-tab="docs" onclick="setTab('docs')">詳細資料請求<br><small>（二次資料）</small></button>
+            <button data-tab="visit" onclick="setTab('visit')">内見希望</button>
+          </div>
+
+          <div class="action-area" id="tabContent"></div>
+
+          <!-- 物件別やり取り・申請履歴スレッド -->
+          <div class="thread-box">
+            <div class="row between" style="margin-bottom:8px">
+              <h3 style="margin:0">この物件のやり取り・依頼履歴</h3>
+              <span class="muted" id="threadCount">0件</span>
+            </div>
+            <div id="threadList" class="thread-list"></div>
+            <div class="row">
+              <input id="message" placeholder="メッセージを入力（例：資料について確認したい点があります）" onkeydown="if(event.key==='Enter')sendMessage()">
+              <button class="primary" style="white-space:nowrap" onclick="sendMessage()">送信</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- オークラ物件案内AI -->
+        <section id="aiChatPanel" class="panel ai-panel hidden">
+          <div class="row between" style="flex-wrap:wrap;gap:8px">
+            <div>
+              <h2 style="margin:0;font-size:17px">オークラ物件案内AI</h2>
+              <div class="muted">選択中の物件に登録された資料のみを参照して回答します</div>
+            </div>
+            <span class="status">選択物件資料限定モード</span>
+          </div>
+          <div id="aiDocSummary" class="muted" style="margin-top:8px;font-size:12px;background:#f0f4f2;padding:7px 10px;border-radius:8px"></div>
+          <div id="aiChatMessages" class="ai-messages"></div>
+          <div class="row">
+            <input id="aiQuestion" placeholder="例：この物件の土地面積と接道状況、用途地域を教えてください" onkeydown="if(event.key==='Enter')sendAiQuestion()">
+            <button class="primary" id="aiAskBtn" style="white-space:nowrap" onclick="sendAiQuestion()">質問する</button>
+          </div>
+          <p class="muted" style="margin:8px 0 0;font-size:12px">
+            回答ルール：登録資料に明記された内容のみ回答します。記載がない場合や根拠を確認できない場合は「登録資料では確認できません。」と回答し、推測や一般知識による補足は行いません。
+          </p>
+        </section>
+
+        <div id="emptyState" class="notice">物件を選ぶと、物件情報と各種依頼メニュー・AI資料案内が表示されます。</div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 管理者ダッシュボード -->
+  <section id="adminView" class="panel hidden">
+    <div class="row between" style="flex-wrap:wrap;gap:10px;margin-bottom:14px">
+      <div>
+        <div class="muted" style="font-size:11px;font-weight:700;letter-spacing:.06em">ADMIN DASHBOARD</div>
+        <h2 style="margin:0;font-size:21px">管理者ダッシュボード</h2>
+      </div>
+      <div class="row" style="flex-wrap:wrap">
+        <button class="danger sm" onclick="confirmResetData()">デモデータリセット</button>
+        <button id="closeAdminBtn" onclick="switchWorkspace('broker')">物件画面へ戻る</button>
+      </div>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="active" data-atab="props" onclick="setAdminTab('props')">掲載物件管理</button>
+      <button data-atab="docs" onclick="setAdminTab('docs')">物件資料の一括登録（PDF）</button>
+      <button data-atab="inquiries" onclick="setAdminTab('inquiries')">問い合わせ・資料請求・内見管理 <span id="unreadBadge" class="status pending" style="margin-left:4px">0</span></button>
+      <button data-atab="accounts" onclick="setAdminTab('accounts')">仲介会社アカウント管理 <span id="pendingAccBadge" class="status pending hidden" style="margin-left:4px">0</span></button>
+    </div>
+
+    <!-- タブ1：掲載物件管理 -->
+    <div id="adminTabProps">
+      <div style="background:#f7f9f8;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px">
+        <h3>新規物件の追加</h3>
+        <div class="grid3">
+          <div><label>物件名 *</label><input id="newName" placeholder="例：世田谷区北沢2丁目"></div>
+          <div><label>物件コード *</label><input id="newCode" placeholder="例：P-07"></div>
+          <div><label>区分</label><select id="newKind"><option>販売物件</option><option>仕入検討物件</option></select></div>
+          <div><label>販売状況</label><select id="newStatus"><option>販売中</option><option>商談中</option><option>成約済み</option></select></div>
+          <div><label>価格</label><input id="newPrice" placeholder="例：8億円"></div>
+          <div><label>所在地</label><input id="newAddress" placeholder="例：東京都世田谷区北沢"></div>
+          <div><label>土地・建物面積</label><input id="newArea" placeholder="例：土地 180.5㎡ / 延床 390.2㎡"></div>
+          <div><label>交通</label><input id="newStation" placeholder="例：小田急線「下北沢」駅 徒歩4分"></div>
+          <div><label>物件概要</label><input id="newSummary" placeholder="例：RC造4階建・満室稼働中"></div>
+        </div>
+        <button class="primary" style="margin-top:12px" onclick="addProperty()">物件を追加</button>
+      </div>
+      <h3>掲載物件一覧</h3>
+      <div class="table-wrap" id="adminTable"></div>
+    </div>
+
+    <!-- タブ2：物件資料の一括登録（複数PDF対応） -->
+    <div id="adminTabDocs" class="hidden">
+      <div class="notice">物件を選び、資料区分を指定して複数のPDFをまとめて登録できます。PDF.jsにより全ページのテキストが自動抽出され、「オークラ物件案内AI」の検索対象として保存されます。</div>
+      <div class="grid2" style="margin-top:12px">
+        <div>
+          <label>対象物件</label>
+          <select id="docProperty" onchange="renderAdminDocuments()"></select>
+        </div>
+        <div>
+          <label>資料区分</label>
+          <select id="docCategory">
+            <option value="一次資料">一次資料（販売図面・物件概要書）</option>
+            <option value="二次資料">二次資料（謄本・公図・測量図・レントロール等）</option>
+          </select>
+        </div>
+      </div>
+      <label>PDFファイル（複数選択可）</label>
+      <input id="docFiles" type="file" accept="application/pdf,.pdf" multiple>
+      <button class="primary" id="uploadDocBtn" style="margin-top:10px" onclick="addDocuments()">選択したPDFを登録</button>
+      <h3 style="margin-top:20px">登録済み資料</h3>
+      <div id="adminDocumentList"></div>
+    </div>
+
+    <!-- タブ3：問い合わせ・資料請求・内見依頼管理 -->
+    <div id="adminTabInquiries" class="hidden">
+      <div class="row between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <h3 style="margin:0">全仲介会社からのリクエスト一覧</h3>
+        <select id="inqFilter" style="width:auto;min-width:170px" onchange="renderAdminInquiries()">
+          <option value="">すべてのステータス</option>
+          <option value="未対応">未対応</option>
+          <option value="日程調整中">日程調整中</option>
+          <option value="対応中">対応中</option>
+          <option value="開示済み・確定">開示済み・確定</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="adminInquiriesTable"></div>
+    </div>
+
+    <!-- タブ4：仲介会社アカウント管理 -->
+    <div id="adminTabAccounts" class="hidden">
+      <div style="background:#f7f9f8;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px">
+        <div class="row between" style="flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="margin:0 0 4px">新規アカウント登録ポリシー設定</h3>
+            <div class="muted">ログイン画面の「新規アカウント作成」から仲介会社が登録した際の動作を切り替えます。</div>
+          </div>
+          <select id="regPolicySelect" style="width:auto;min-width:260px" onchange="updateRegistrationPolicy(this.value)">
+            <option value="instant">即時利用開始（登録後すぐ自動ログイン可）</option>
+            <option value="approval">管理者承認制（承認後にログイン可）</option>
+          </select>
+        </div>
+      </div>
+      <h3>登録済み仲介会社アカウント一覧</h3>
+      <div class="table-wrap" id="adminAccountsTable"></div>
+    </div>
+  </section>
+</main>
+
+<!-- モバイル用ボトムナビゲーション（アプリ操作バー） -->
+<nav id="mobileBottomNav" class="mobile-nav hidden" aria-label="アプリメニュー">
+  <button id="mNavList" class="active" onclick="mobileNavAction('list')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+    <span>物件一覧</span>
+  </button>
+  <button id="mNavDetail" onclick="mobileNavAction('detail')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    <span>詳細・請求</span>
+  </button>
+  <button id="mNavAi" onclick="mobileNavAction('ai')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>AI案内</span>
+  </button>
+  <button id="mNavAdmin" class="hidden" onclick="mobileNavAction('admin')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>管理画面</span>
+  </button>
+</nav>
+
+<div id="modalRoot"></div>
+<footer>ハウジング・オークラ｜物件情報公開サイト</footer>
+
+<script>
+// PWA Manifest 動的生成（単一ファイル完結でホーム画面追加・アプリ起動対応）
+(function setupPwaManifest() {
+  try {
+    const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#203b33"/><text x="96" y="114" font-family="sans-serif" font-size="72" font-weight="800" fill="#ffffff" text-anchor="middle">HO</text></svg>`;
+    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+    const manifest = {
+      name: 'ハウジング・オークラ｜物件情報公開サイト',
+      short_name: 'ハウジング・オークラ',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#f4f6f5',
+      theme_color: '#203b33',
+      icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml' }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(blob);
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installAppBtn').classList.remove('hidden');
+});
+
+async function promptInstallApp() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById('installAppBtn').classList.add('hidden');
+  } else {
+    showModal('アプリとしてホーム画面に追加', `
+      <p>スマートフォンのブラウザメニューから<b>「ホーム画面に追加」</b>（PCの場合はアドレスバー右端のインストールアイコン）を選択すると、独立したアプリとして起動できます。</p>
+      <button class="primary" onclick="closeModal()">閉じる</button>
+    `);
+  }
+}
+
+// PDF.js Worker設定
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// ストレージキー
+const KEYS = {
+  PROPS: 'ho_app_props_v2',
+  DOCS: 'ho_app_docs_v2',
+  INQS: 'ho_app_inqs_v2',
+  ACCS: 'ho_app_accs_v2',
+  SETTINGS: 'ho_app_settings_v2',
+  SESSION: 'ho_app_session_v2'
+};
+
+// 初期アカウントデータ
+const SEED_ACCOUNTS = [
+  {
+    id: 'broker001', pw: 'demo1234', role: 'broker', company: 'デモ仲介会社',
+    license: '東京都知事(2)第101010号', contact: '佐藤 健一', email: 'sato@demo-broker.co.jp',
+    phone: '03-5555-0101', status: 'active', canSwitchAdmin: true, createdAt: '2026-11-01'
+  },
+  {
+    id: 'broker002', pw: 'demo1234', role: 'broker', company: 'オークラパートナー不動産',
+    license: '国土交通大臣(4)第008821号', contact: '鈴木 美咲', email: 'suzuki@okura-partner.co.jp',
+    phone: '03-5555-0202', status: 'active', canSwitchAdmin: false, createdAt: '2026-11-15'
+  },
+  {
+    id: 'admin', pw: 'admin1234', role: 'admin', company: 'ハウジング・オークラ管理者',
+    license: '宅建業免許 管理部門', contact: '仕入・販売管理部', email: 'admin@housing-okura.co.jp',
+    phone: '03-5555-0001', status: 'active', canSwitchAdmin: true, createdAt: '2026-10-01'
+  }
+];
+
+// 初期物件データ
+const SEED_PROPERTIES = [
+  {
+    id: 1, code: "P-01", name: "中野区中央4丁目（カーサベルデ中野）", kind: "販売物件", status: "販売中",
+    price: "4億8,000万円", address: "東京都中野区中央4-18-12", area: "土地 168.42㎡ / 延床 412.15㎡",
+    station: "東京メトロ丸ノ内線「新中野」駅 徒歩4分",
+    summary: "RC造4階建・一棟収益マンション（全12戸満室稼働中）。検査済証あり・現行表面利回り4.65%。"
+  },
+  {
+    id: 2, code: "P-02", name: "目黒区目黒本町5丁目", kind: "販売物件", status: "販売中",
+    price: "3億6,800万円", address: "東京都目黒区目黒本町5-22-8", area: "土地 142.80㎡ / 延床 264.50㎡",
+    station: "東急目黒線「西小山」駅 徒歩6分",
+    summary: "重量鉄骨造3階建・築浅レジデンス。南東側公道6.0mに接道、整形地。"
+  },
+  {
+    id: 3, code: "P-03", name: "港区南青山2丁目②", kind: "仕入検討物件", status: "商談中",
+    price: "12億5,000万円", address: "東京都港区南青山2-14-6", area: "土地 195.60㎡ / 延床 540.20㎡",
+    station: "東京メトロ銀座線「青山一丁目」駅 徒歩3分",
+    summary: "仕入検討用の事業用地案件です（現況古家あり・更地渡し相談可）。"
+  },
+  {
+    id: 4, code: "P-04", name: "港区南青山2丁目1期", kind: "販売物件", status: "販売中",
+    price: "9億8,000万円", address: "東京都港区南青山2-9-11", area: "土地 154.30㎡ / 延床 388.90㎡",
+    station: "東京メトロ銀座線「外苑前」駅 徒歩4分",
+    summary: "新築店舗・事務所ビル（スケルトン渡し）。エレベーター完備。"
+  },
+  {
+    id: 5, code: "P-05", name: "港区虎ノ門5丁目", kind: "仕入検討物件", status: "販売中",
+    price: "16億2,000万円", address: "東京都港区虎ノ門5-8-3", area: "土地 224.10㎡ / 延床 890.40㎡",
+    station: "東京メトロ日比谷線「神谷町」駅 徒歩2分",
+    summary: "再開発エリア近接の角地収益ビル。商業地域・容積率600%。"
+  },
+  {
+    id: 6, code: "P-06", name: "中野区中央5丁目", kind: "販売物件", status: "成約済み",
+    price: "2億9,500万円（成約）", address: "東京都中野区中央5-31-4", area: "土地 131.50㎡ / 延床 248.00㎡",
+    station: "東京メトロ丸ノ内線「新中野」駅 徒歩5分",
+    summary: "本物件は成約済みとなりました。"
+  }
+];
+
+// 初期登録資料データ
+const SEED_DOCUMENTS = {
+  1: [
+    {
+      id: "doc-101", name: "P-01_販売図面_カーサベルデ中野.pdf", category: "一次資料", size: 482000, uploadedAt: "2026-12-10",
+      pages: [
+        { page: 1, text: "【物件名称】カーサベルデ中野 【所在地】東京都中野区中央4-18-12 【価格】4億8,000万円（税込） 【交通】東京メトロ丸ノ内線「新中野」駅徒歩4分、JR中央線「中野」駅徒歩11分 【土地面積】168.42㎡（公簿・実測同面積） 【建物延床面積】412.15㎡ 【構造】鉄筋コンクリート造陸屋根4階建 【築年月】2016年3月 【総戸数】1K×12戸（満室稼働中） 【年間賃料収入】2,232万円 【表面利回り】4.65%" },
+        { page: 2, text: "【用途地域・法規制】用途地域：近隣商業地域、建ぺい率80%、容積率300%、防火地域、第三種高度地区。 【接道状況】北側幅員5.4m区道（建築基準法第42条1項1号道路）に間口11.2m接道。 【検査済証】取得済み（第H28確認建築東防01942号）。" }
+      ]
+    },
+    {
+      id: "doc-102", name: "P-01_登記簿謄本・測量図・レントロール.pdf", category: "二次資料", size: 960000, uploadedAt: "2026-12-10",
+      pages: [
+        { page: 1, text: "【登記記録】地番：中野区中央四丁目412番8、地目：宅地、地積：168.42㎡。抵当権設定なし。建物床面積：1階104.20㎡、2階104.20㎡、3階104.20㎡、4階99.55㎡。" },
+        { page: 2, text: "【レントロール】全12戸満室稼働中。月額賃料合計1,860,000円（年額22,320,000円）。敷金預り金合計1,860,000円。" }
+      ]
+    }
+  ],
+  2: [
+    {
+      id: "doc-201", name: "P-02_販売図面_目黒本町5丁目.pdf", category: "一次資料", size: 395000, uploadedAt: "2026-12-11",
+      pages: [
+        { page: 1, text: "【物件名】目黒区目黒本町5丁目レジデンス 【所在地】東京都目黒区目黒本町5-22-8 【価格】3億6,800万円 【土地面積】142.80㎡ 【延床面積】264.50㎡ 【構造】重量鉄骨造3階建（2021年9月築） 【用途地域】第一種中高層住居専用地域（建ぺい率60%・容積率200%） 【接道】南東側幅員6.0m公道に間口9.8m接道。" }
+      ]
+    }
+  ]
+};
+
+const SEED_INQUIRIES = [
+  {
+    id: "INQ-1001", propertyId: 1, propertyCode: "P-01", propertyName: "中野区中央4丁目（カーサベルデ中野）",
+    brokerId: "broker001", companyName: "デモ仲介会社", type: "詳細資料請求（二次資料）", status: "開示済み・確定",
+    createdAt: "2026-12-13 14:20", detail: "二次資料（登記簿謄本・測量図・レントロール）の開示申請",
+    messages: [
+      { sender: "broker", author: "デモ仲介会社", time: "2026-12-13 14:20", text: "二次資料の開示をお願いいたします。" },
+      { sender: "admin", author: "ハウジング・オークラ管理者", time: "2026-12-13 15:00", text: "二次資料を開示いたしました。詳細資料請求タブより閲覧・ダウンロードいただけます。" }
+    ]
+  }
+];
+
+let properties = [];
+let documentsMap = {};
+let inquiries = [];
+let accounts = [];
+let settings = { registrationPolicy: 'instant' }; // 'instant' | 'approval'
+let currentUser = null;
+let selectedId = null;
+let currentTab = 'status';
+let currentAdminTab = 'props';
+let aiChatsByProp = {};
+
+// 初期化
+function init() {
+  try {
+    properties = JSON.parse(localStorage.getItem(KEYS.PROPS)) || structuredClone(SEED_PROPERTIES);
+    documentsMap = JSON.parse(localStorage.getItem(KEYS.DOCS)) || structuredClone(SEED_DOCUMENTS);
+    inquiries = JSON.parse(localStorage.getItem(KEYS.INQS)) || structuredClone(SEED_INQUIRIES);
+    accounts = JSON.parse(localStorage.getItem(KEYS.ACCS)) || structuredClone(SEED_ACCOUNTS);
+    settings = JSON.parse(localStorage.getItem(KEYS.SETTINGS)) || { registrationPolicy: 'instant' };
+    saveAll();
+
+    updateSignupPolicyNotice();
+
+    // 一般閲覧者はログイン不要。物件一覧を公開表示する。
+    localStorage.removeItem(KEYS.SESSION);
+    currentUser = {
+      id: 'public-viewer',
+      role: 'broker',
+      company: '一般閲覧者',
+      canSwitchAdmin: false
+    };
+    enterApp();
+  } catch (e) {
+    properties = structuredClone(SEED_PROPERTIES);
+    documentsMap = structuredClone(SEED_DOCUMENTS);
+    inquiries = structuredClone(SEED_INQUIRIES);
+    accounts = structuredClone(SEED_ACCOUNTS);
+  }
+}
+
+function saveAll() {
+  try {
+    localStorage.setItem(KEYS.PROPS, JSON.stringify(properties));
+    localStorage.setItem(KEYS.DOCS, JSON.stringify(documentsMap));
+    localStorage.setItem(KEYS.INQS, JSON.stringify(inquiries));
+    localStorage.setItem(KEYS.ACCS, JSON.stringify(accounts));
+    localStorage.setItem(KEYS.SETTINGS, JSON.stringify(settings));
+  } catch (e) {
+    showModal('保存容量のお知らせ', '<p>ブラウザのローカル保存容量の上限に達しました。不要なPDF資料を削除してください。</p><button class="primary" onclick="closeModal()">閉じる</button>');
+  }
+}
+
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function nowString() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function badge(s) {
+  const cls = ['商談中', '未対応', '日程調整中', '対応中', '承認待ち'].includes(s) ? 'pending' : (['成約済み', '停止中'].includes(s) ? 'closed' : '');
+  return `<span class="status ${cls}">${escapeHtml(s)}</span>`;
+}
+
+function showModal(title, bodyHtml) {
+  document.getElementById('modalRoot').innerHTML = `
+    <div class="modal-back" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="row between" style="margin-bottom:12px">
+          <h2 style="margin:0">${escapeHtml(title)}</h2>
+          <button class="sm" onclick="closeModal()">閉じる</button>
+        </div>
+        ${bodyHtml}
+      </div>
+    </div>`;
+}
+
+function closeModal() {
+  document.getElementById('modalRoot').innerHTML = '';
+}
+
+// 認証画面タブ切替（ログイン / 新規アカウント作成）
+function switchAuthMode(mode) {
+  const isLogin = mode === 'login';
+  document.getElementById('tabLoginBtn').classList.toggle('active', isLogin);
+  document.getElementById('tabSignupBtn').classList.toggle('active', !isLogin);
+  document.getElementById('loginFormPane').classList.toggle('hidden', !isLogin);
+  document.getElementById('signupFormPane').classList.toggle('hidden', isLogin);
+  document.getElementById('authHeading').textContent = isLogin ? 'ログイン' : '新規アカウント作成';
+  document.getElementById('authSub').textContent = isLogin
+    ? '管理者専用のログイン機能です。'
+    : 'このページは一般公開されています。';
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('signupError').textContent = '';
+  updateSignupPolicyNotice();
+}
+
+function updateSignupPolicyNotice() {
+  const el = document.getElementById('signupPolicyNotice');
+  if (!el) return;
+  el.innerHTML = settings.registrationPolicy === 'instant'
+    ? '現在の登録設定：<b>即時利用許可モード</b>（アカウント作成後、自動的にログインして物件情報をご覧いただけます）'
+    : '現在の登録設定：<b>管理者承認制モード</b>（アカウント作成後、管理者による宅建業免許確認・承認後にログイン可能となります）';
+}
+
+// 管理者のみ管理画面へログイン。一般閲覧者には認証情報を表示しない。
+function adminLoginPrompt() {
+  const id = prompt('管理者IDを入力してください');
+  if (id === null) return;
+  const pw = prompt('管理者パスワードを入力してください');
+  if (pw === null) return;
+  const acc = accounts.find(a => a.id === id.trim() && a.pw === pw && a.role === 'admin' && a.status === 'active');
+  if (!acc) {
+    alert('管理者IDまたはパスワードが違います。');
+    return;
+  }
+  currentUser = acc;
+  localStorage.setItem(KEYS.SESSION, JSON.stringify({ id: acc.id }));
+  enterApp();
+  document.getElementById('publicAdminLoginBtn').classList.add('hidden');
+  document.getElementById('adminLogoutBtn').classList.remove('hidden');
+}
+
+// ログイン処理
+function login() {
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  const errEl = document.getElementById('loginError');
+
+  const acc = accounts.find(a => a.id === id && a.pw === pw);
+  if (!acc) {
+    errEl.textContent = '会社IDまたはパスワードが違います。';
+    return;
+  }
+  if (acc.status === 'pending') {
+    errEl.textContent = 'このアカウントは現在「管理者承認待ち」です。承認完了までお待ちください。';
+    return;
+  }
+  if (acc.status === 'suspended') {
+    errEl.textContent = 'このアカウントは現在利用停止中です。管理者へお問い合わせください。';
+    return;
+  }
+
+  errEl.textContent = '';
+  currentUser = acc;
+  localStorage.setItem(KEYS.SESSION, JSON.stringify({ id: acc.id }));
+  enterApp();
+}
+
+// 仲介会社セルフアカウント作成処理
+function registerBroker() {
+  const company = document.getElementById('regCompany').value.trim();
+  const license = document.getElementById('regLicense').value.trim();
+  const contact = document.getElementById('regContact').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const id = document.getElementById('regId').value.trim();
+  const pw = document.getElementById('regPw').value;
+  const pwConfirm = document.getElementById('regPwConfirm').value;
+  const errEl = document.getElementById('signupError');
+
+  if (!company || !license || !contact || !email || !phone || !id || !pw) {
+    errEl.textContent = '必須項目（*）をすべて入力してください。';
+    return;
+  }
+  if (!/^[a-zA-Z0-9_-]{4,20}$/.test(id)) {
+    errEl.textContent = '会社IDは半角英数字（ハイフン・アンダースコア可）4〜20文字で入力してください。';
+    return;
+  }
+  if (accounts.some(a => a.id.toLowerCase() === id.toLowerCase())) {
+    errEl.textContent = `会社ID「${id}」はすでに登録されています。別のIDを指定してください。`;
+    return;
+  }
+  if (pw.length < 6) {
+    errEl.textContent = 'パスワードは6文字以上で設定してください。';
+    return;
+  }
+  if (pw !== pwConfirm) {
+    errEl.textContent = '確認用パスワードが一致しません。';
+    return;
+  }
+
+  errEl.textContent = '';
+  const isInstant = settings.registrationPolicy === 'instant';
+  const newAccount = {
+    id,
+    pw,
+    role: 'broker',
+    company,
+    license,
+    contact,
+    email,
+    phone,
+    status: isInstant ? 'active' : 'pending',
+    canSwitchAdmin: false,
+    createdAt: nowString().slice(0, 10)
+  };
+
+  accounts.push(newAccount);
+  saveAll();
+
+  ['regCompany', 'regLicense', 'regContact', 'regEmail', 'regPhone', 'regId', 'regPw', 'regPwConfirm'].forEach(fid => {
+    document.getElementById(fid).value = '';
+  });
+
+  if (isInstant) {
+    currentUser = newAccount;
+    localStorage.setItem(KEYS.SESSION, JSON.stringify({ id: newAccount.id }));
+    enterApp();
+    showModal('アカウント作成・ログイン完了', `
+      <p><b>${escapeHtml(company)}</b> 様のアカウントを作成し、自動ログインしました。</p>
+      <div class="notice">会社ID：<b>${escapeHtml(id)}</b><br>物件一覧から販売状況の確認や資料請求・AI案内をご利用いただけます。</div>
+      <button class="primary" style="margin-top:14px" onclick="closeModal()">利用を開始する</button>
+    `);
+  } else {
+    switchAuthMode('login');
+    document.getElementById('loginId').value = id;
+    document.getElementById('loginPw').value = '';
+    showModal('アカウント登録申請を受け付けました', `
+      <p><b>${escapeHtml(company)}</b> 様の新規アカウント申請を受け付けました。</p>
+      <div class="notice">現在「管理者承認制」で運用しているため、管理者による宅建業免許番号の確認後にログイン可能となります。<br>（管理者アカウント <b>admin / admin1234</b> で承認操作が可能です）</div>
+      <button class="primary" style="margin-top:14px" onclick="closeModal()">確認</button>
+    `);
+  }
+}
+
+function enterApp() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('headerActions').classList.remove('hidden');
+  document.getElementById('mobileBottomNav').classList.remove('hidden');
+  document.getElementById('companyLabel').textContent = currentUser.role === 'admin'
+    ? `${currentUser.company}（${currentUser.id}）`
+    : '一般公開';
+
+  const isAdminUser = currentUser.role === 'admin';
+  document.getElementById('publicAdminLoginBtn').classList.toggle('hidden', isAdminUser);
+  document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdminUser);
+
+  const canAdmin = currentUser.role === 'admin' || currentUser.canSwitchAdmin;
+  document.getElementById('adminBtn').classList.toggle('hidden', !canAdmin);
+  document.getElementById('mNavAdmin').classList.toggle('hidden', !canAdmin);
+
+  updateBadges();
+
+  if (currentUser.role === 'admin') {
+    switchWorkspace('admin');
+  } else {
+    switchWorkspace('broker');
+  }
+}
+
+function logout() {
+  currentUser = {
+    id: 'public-viewer',
+    role: 'broker',
+    company: '一般閲覧者',
+    canSwitchAdmin: false
+  };
+  selectedId = null;
+  localStorage.removeItem(KEYS.SESSION);
+  document.getElementById('adminLogoutBtn').classList.add('hidden');
+  document.getElementById('publicAdminLoginBtn').classList.remove('hidden');
+  document.getElementById('appView').classList.remove('hidden');
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('mobileBottomNav').classList.remove('hidden');
+  document.getElementById('companyLabel').textContent = '一般公開';
+  document.getElementById('adminBtn').classList.add('hidden');
+  document.getElementById('mNavAdmin').classList.add('hidden');
+  switchWorkspace('broker');
+}
+
+function switchWorkspace(mode) {
+  const isAdmin = mode === 'admin';
+  if (isAdmin && (!currentUser || currentUser.role !== 'admin')) {
+    return;
+  }
+  document.getElementById('brokerWorkspace').classList.toggle('hidden', isAdmin);
+  document.getElementById('adminView').classList.toggle('hidden', !isAdmin);
+  document.getElementById('brokerNavBtn').classList.toggle('hidden', !isAdmin);
+
+  document.getElementById('mNavAdmin').classList.toggle('active', isAdmin);
+  if (!isAdmin) {
+    document.getElementById('mNavList').classList.add('active');
+    document.getElementById('mNavDetail').classList.remove('active');
+    document.getElementById('mNavAi').classList.remove('active');
+    renderList();
+    if (selectedId && properties.some(p => p.id === selectedId)) {
+      selectProperty(selectedId);
+    }
+  } else {
+    document.getElementById('mNavList').classList.remove('active');
+    document.getElementById('mNavDetail').classList.remove('active');
+    document.getElementById('mNavAi').classList.remove('active');
+    setAdminTab(currentAdminTab);
+  }
+}
+
+// モバイルボトムナビ操作
+function mobileNavAction(target) {
+  ['mNavList', 'mNavDetail', 'mNavAi', 'mNavAdmin'].forEach(id => {
+    document.getElementById(id).classList.toggle('active', id === 'mNav' + target.charAt(0).toUpperCase() + target.slice(1));
+  });
+
+  if (target === 'admin') {
+    switchWorkspace('admin');
+    return;
+  }
+
+  switchWorkspace('broker');
+  if (target === 'list') {
+    document.getElementById('propertyListPanel').scrollIntoView({ behavior: 'smooth' });
+  } else if (target === 'detail') {
+    document.getElementById('propertyDetailPanel').scrollIntoView({ behavior: 'smooth' });
+  } else if (target === 'ai') {
+    if (!selectedId && properties.length) selectProperty(properties[0].id);
+    document.getElementById('aiChatPanel').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+// 物件一覧レンダリング
+function renderList() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const k = document.getElementById('kindFilter').value;
+  const s = document.getElementById('statusFilter').value;
+
+  const items = properties.filter(p => {
+    const target = `${p.name} ${p.code} ${p.address} ${p.station}`.toLowerCase();
+    return target.includes(q) && (!k || p.kind === k) && (!s || p.status === s);
+  });
+
+  document.getElementById('count').textContent = items.length;
+  document.getElementById('propertyList').innerHTML = items.map(p => `
+    <button class="prop ${selectedId === p.id ? 'active' : ''}" onclick="selectProperty(${p.id})">
+      <strong>${escapeHtml(p.name)}</strong>
+      <small>${escapeHtml(p.code)} ／ ${escapeHtml(p.kind)} ／ ${escapeHtml(p.price)}</small>
+      <div style="margin-top:7px">${badge(p.status)}</div>
+    </button>
+  `).join('') || '<div class="muted">該当する物件はありません。</div>';
+}
+
+// 物件選択
+function selectProperty(id) {
+  const p = properties.find(x => x.id === id);
+  if (!p) return;
+  selectedId = id;
+
+  document.getElementById('emptyState').classList.add('hidden');
+  document.getElementById('propertyDetails').classList.remove('hidden');
+  document.getElementById('aiChatPanel').classList.remove('hidden');
+
+  document.getElementById('selectedName').textContent = p.name;
+  document.getElementById('selectedStatus').innerHTML = badge(p.status);
+
+  document.getElementById('detailGrid').innerHTML = [
+    ['物件コード', p.code],
+    ['物件区分', p.kind],
+    ['所在地', p.address],
+    ['価格', p.price],
+    ['土地・建物面積', p.area],
+    ['交通', p.station]
+  ].map(x => `<div class="info"><small>${escapeHtml(x[0])}</small><b>${escapeHtml(x[1] || '—')}</b></div>`).join('');
+
+  renderList();
+  setTab(currentTab);
+  renderThread();
+  initAiForProperty(p);
+}
+
+// 4種のアクションタブ
+function setTab(tab) {
+  const p = properties.find(x => x.id === selectedId);
+  if (!p) return;
+  currentTab = tab;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+  const docs = documentsMap[p.id] || [];
+  const primaryDocs = docs.filter(d => d.category === '一次資料');
+  const secondaryDocs = docs.filter(d => d.category === '二次資料');
+  const myInqs = inquiries.filter(i => i.propertyId === p.id && i.brokerId === currentUser.id);
+  const secondaryApproved = myInqs.some(i => i.type.includes('二次資料') && i.status === '開示済み・確定');
+
+  const c = document.getElementById('tabContent');
+
+  if (tab === 'status') {
+    c.innerHTML = `
+      <h3>販売状況：${badge(p.status)}</h3>
+      <p>${escapeHtml(p.summary)}</p>
+      <p class="muted">掲載情報は管理者が更新します。最新情報は担当者までご確認ください。</p>
+    `;
+  } else if (tab === 'plan') {
+    c.innerHTML = `
+      <h3>販売図面（一次資料）</h3>
+      <p>販売図面・物件概要書の請求および開示済み一次資料の閲覧ができます。</p>
+      ${primaryDocs.length ? `
+        <div style="margin-bottom:12px">
+          ${primaryDocs.map(d => `
+            <div class="doc-card">
+              <div><span class="doc-badge">一次資料</span> <b>${escapeHtml(d.name)}</b> <span class="muted">(${d.pages.length}P)</span></div>
+              <button class="sm primary" onclick="previewDocument(${p.id}, '${d.id}')">閲覧・DL</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : '<div class="muted" style="margin-bottom:10px">※現在登録済みの一次資料PDFはありません。下記ボタンより請求できます。</div>'}
+      <button class="primary" onclick="requestPrimaryPlan()">販売図面を請求する</button>
+    `;
+  } else if (tab === 'docs') {
+    c.innerHTML = `
+      <h3>詳細資料（二次資料）</h3>
+      <p>登記簿謄本・公図・測量図・レントロール等の開示を依頼します。管理者承認後に閲覧可能になります。</p>
+      ${secondaryApproved && secondaryDocs.length ? `
+        <div class="notice" style="background:#e5f2e9;margin-bottom:12px">
+          <b>✓ 二次資料の開示が承認されています</b>
+          ${secondaryDocs.map(d => `
+            <div class="doc-card">
+              <div><span class="doc-badge sec">二次資料</span> <b>${escapeHtml(d.name)}</b> <span class="muted">(${d.pages.length}P)</span></div>
+              <button class="sm primary" onclick="previewDocument(${p.id}, '${d.id}')">閲覧・DL</button>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
+      <label>申請用途・検討顧客属性（任意）</label>
+      <input id="secNote" placeholder="例：買付検討顧客（法人）への提示のため">
+      <button class="primary" style="margin-top:10px" onclick="requestSecondaryDocs()">詳細資料を請求する</button>
+    `;
+  } else if (tab === 'visit') {
+    c.innerHTML = `
+      <h3>内見希望</h3>
+      <div class="grid2">
+        <div>
+          <label>希望日時 *</label>
+          <input type="datetime-local" id="visitDate">
+        </div>
+        <div>
+          <label>同行人数</label>
+          <select id="visitGuests">
+            <option>担当者のみ（1名）</option>
+            <option>担当者＋顧客（2名）</option>
+            <option>担当者＋顧客（3名以上）</option>
+          </select>
+        </div>
+      </div>
+      <label>連絡事項</label>
+      <textarea id="visitNote" rows="2" placeholder="希望日時や現地待ち合わせ等"></textarea>
+      <button class="primary" style="margin-top:10px" onclick="requestVisit()">内見希望を送信</button>
+    `;
+  }
+}
+
+function addInquiryRecord(type, status, detail, firstMsg) {
+  const p = properties.find(x => x.id === selectedId);
+  if (!p) return;
+  const now = nowString();
+  const inq = {
+    id: 'INQ-' + Math.floor(1000 + Math.random() * 9000),
+    propertyId: p.id,
+    propertyCode: p.code,
+    propertyName: p.name,
+    brokerId: currentUser.id,
+    companyName: currentUser.company,
+    type,
+    status,
+    createdAt: now,
+    detail,
+    messages: [{ sender: 'broker', author: currentUser.company, time: now, text: firstMsg }]
+  };
+  inquiries.unshift(inq);
+  saveAll();
+  updateBadges();
+  renderThread();
+}
+
+function requestPrimaryPlan() {
+  const p = properties.find(x => x.id === selectedId);
+  addInquiryRecord('販売図面請求（一次資料）', '未対応', '販売図面（一次資料）の請求', '販売図面（一次資料）を請求いたします。');
+  showModal('依頼内容の確認', `<p><b>${escapeHtml(p.name)}</b></p><p>販売図面（一次資料）の請求を送信しました。</p><div class="notice">管理者画面へ通知され、この物件のやり取り履歴に記録されました。</div><button class="primary" style="margin-top:14px" onclick="closeModal()">確認</button>`);
+}
+
+function requestSecondaryDocs() {
+  const p = properties.find(x => x.id === selectedId);
+  const note = document.getElementById('secNote').value.trim();
+  const detail = note ? `詳細資料（二次資料）開示申請／備考：${note}` : '詳細資料（二次資料）開示申請';
+  addInquiryRecord('詳細資料請求（二次資料）', '未対応', detail, detail);
+  document.getElementById('secNote').value = '';
+  showModal('依頼内容の確認', `<p><b>${escapeHtml(p.name)}</b></p><p>詳細資料（二次資料）の開示申請を送信しました。</p><div class="notice">管理者が承認すると、このタブ内で二次資料PDFの閲覧・ダウンロードが可能になります。</div><button class="primary" style="margin-top:14px" onclick="closeModal()">確認</button>`);
+}
+
+function requestVisit() {
+  const p = properties.find(x => x.id === selectedId);
+  const d = document.getElementById('visitDate').value;
+  const g = document.getElementById('visitGuests').value;
+  const n = document.getElementById('visitNote').value.trim();
+  if (!d) {
+    showModal('入力確認', '<p>希望日時を入力してください。</p><button class="primary" onclick="closeModal()">閉じる</button>');
+    return;
+  }
+  const detail = `希望日時：${d.replace('T', ' ')} ／ 人数：${g}${n ? ' ／ 連絡事項：' + n : ''}`;
+  addInquiryRecord('内見希望', '日程調整中', detail, `【内見希望】${detail}`);
+  document.getElementById('visitDate').value = '';
+  document.getElementById('visitNote').value = '';
+  showModal('内見希望を受け付けました', `<p><b>${escapeHtml(p.name)}</b></p><p>${escapeHtml(detail)}</p><div class="notice">管理者へ送信し、やり取り履歴に記録しました。</div><button class="primary" style="margin-top:14px" onclick="closeModal()">閉じる</button>`);
+}
+
+// スレッド履歴・メッセージ送信
+function renderThread() {
+  const p = properties.find(x => x.id === selectedId);
+  if (!p) return;
+  const list = inquiries.filter(i => i.propertyId === p.id && i.brokerId === currentUser.id);
+  document.getElementById('threadCount').textContent = `${list.length}件`;
+  const box = document.getElementById('threadList');
+
+  if (!list.length) {
+    box.innerHTML = '<div class="muted" style="font-size:12.5px">この物件の送信履歴はまだありません。</div>';
+    return;
+  }
+
+  box.innerHTML = list.map(t => `
+    <div style="border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafcfb">
+      <div class="row between" style="margin-bottom:6px;flex-wrap:wrap;gap:4px">
+        <span style="font-size:12px;font-weight:700;color:var(--green)">${escapeHtml(t.id)}｜${escapeHtml(t.type)}</span>
+        ${badge(t.status)}
+      </div>
+      <div style="display:grid;gap:6px">
+        ${t.messages.map(m => `
+          <div class="msg-item ${m.sender === 'admin' ? 'admin' : 'broker'}">
+            <div class="msg-meta"><b>${escapeHtml(m.author)}</b><span>${escapeHtml(m.time)}</span></div>
+            <div style="white-space:pre-wrap">${escapeHtml(m.text)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function sendMessage() {
+  const input = document.getElementById('message');
+  const m = input.value.trim();
+  if (!selectedId) {
+    showModal('お知らせ', '<p>物件を選択してください。</p><button class="primary" onclick="closeModal()">閉じる</button>');
+    return;
+  }
+  if (!m) {
+    showModal('お知らせ', '<p>メッセージを入力してください。</p><button class="primary" onclick="closeModal()">閉じる</button>');
+    return;
+  }
+
+  const existing = inquiries.find(i => i.propertyId === selectedId && i.brokerId === currentUser.id);
+  if (existing) {
+    existing.messages.push({ sender: 'broker', author: currentUser.company, time: nowString(), text: m });
+    if (existing.status === '開示済み・確定') existing.status = '対応中';
+    saveAll();
+    updateBadges();
+    renderThread();
+  } else {
+    addInquiryRecord('お問い合わせ', '未対応', m, m);
+  }
+  input.value = '';
+}
+
+// 資料プレビュー・ダウンロード
+function previewDocument(propId, docId) {
+  const doc = (documentsMap[propId] || []).find(d => d.id === docId);
+  if (!doc) return;
+  const pagesHtml = doc.pages.map(pg => `
+    <div style="border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:10px;background:#fcfdfd">
+      <div class="row between" style="margin-bottom:6px;border-bottom:1px solid #eaefed;padding-bottom:4px">
+        <b style="font-size:12px;color:var(--green)">${pg.page}ページ / ${doc.pages.length}ページ</b>
+        <span class="muted" style="font-size:11px">${escapeHtml(doc.name)}</span>
+      </div>
+      <div style="white-space:pre-wrap;font-size:13.5px">${escapeHtml(pg.text)}</div>
+    </div>
+  `).join('');
+
+  showModal(`資料プレビュー：${doc.name}`, `
+    <div class="row between" style="margin-bottom:12px;flex-wrap:wrap;gap:8px">
+      <span class="doc-badge ${doc.category === '二次資料' ? 'sec' : ''}">${escapeHtml(doc.category)}</span>
+      <button class="sm primary" onclick="downloadDocument(${propId}, '${doc.id}')">資料テキストをダウンロード</button>
+    </div>
+    ${pagesHtml}
+  `);
+}
+
+function downloadDocument(propId, docId) {
+  const doc = (documentsMap[propId] || []).find(d => d.id === docId);
+  if (!doc) return;
+  const txt = `資料名：${doc.name}\n区分：${doc.category}\n登録日：${doc.uploadedAt}\n\n` +
+    doc.pages.map(p => `--- ${p.page}ページ ---\n${p.text}`).join('\n\n');
+  const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = doc.name.replace(/\.pdf$/i, '') + '.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ==========================================
+// オークラ物件案内AI（選択物件資料限定モード）
+// ==========================================
+function initAiForProperty(p) {
+  const docs = documentsMap[p.id] || [];
+  const totalPages = docs.reduce((sum, d) => sum + d.pages.length, 0);
+  document.getElementById('aiDocSummary').innerHTML = docs.length
+    ? `検索対象：<b>「${escapeHtml(p.name)}」</b>の登録資料 <b>${docs.length}件（全${totalPages}ページ）</b>のみを参照中`
+    : `検索対象：<b>「${escapeHtml(p.name)}」</b>にはPDF未登録（物件基本情報のみ参照）`;
+
+  if (!aiChatsByProp[p.id]) {
+    aiChatsByProp[p.id] = [{
+      role: 'bot',
+      html: `<div class="notice" style="margin:0">このAIは、現在選択している「<b>${escapeHtml(p.name)}</b>」の登録資料（${docs.length}件）だけを検索します。他の物件の資料や一般知識を使って補完することはありません。回答には資料名・ページ番号を表示します。</div>`
+    }];
+  }
+  renderAiMessages(p.id);
+}
+
+function renderAiMessages(propId) {
+  const box = document.getElementById('aiChatMessages');
+  box.innerHTML = (aiChatsByProp[propId] || []).map(m =>
+    m.role === 'user'
+      ? `<div class="ai-user">${escapeHtml(m.text)}</div>`
+      : `<div class="ai-bot">${m.html}</div>`
+  ).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendAiQuestion() {
+  const input = document.getElementById('aiQuestion');
+  const q = input.value.trim();
+  if (!q) return;
+  const p = properties.find(x => x.id === selectedId);
+  if (!p) return;
+
+  input.value = '';
+  const btn = document.getElementById('aiAskBtn');
+  btn.disabled = true;
+
+  aiChatsByProp[p.id].push({ role: 'user', text: q });
+  const loadIdx = aiChatsByProp[p.id].length;
+  aiChatsByProp[p.id].push({ role: 'bot', html: `<span class="muted">「${escapeHtml(p.name)}」の登録資料を検索しています...</span>` });
+  renderAiMessages(p.id);
+
+  const docs = documentsMap[p.id] || [];
+  const contextParts = [
+    `【物件基本台帳：${p.code} ${p.name}】区分：${p.kind}、販売状況：${p.status}、価格：${p.price}、所在地：${p.address}、土地・建物面積：${p.area}、交通：${p.station}、概要：${p.summary}`
+  ];
+  docs.forEach(d => {
+    d.pages.forEach(pg => {
+      contextParts.push(`【資料名：${d.name}（${d.category}）｜ページ番号：${pg.page}ページ】\n${pg.text}`);
+    });
+  });
+
+  try {
+    const html = await askGeminiGrounded(p, docs, contextParts.join('\n\n'), q);
+    aiChatsByProp[p.id][loadIdx] = { role: 'bot', html };
+  } catch (e) {
+    aiChatsByProp[p.id][loadIdx] = { role: 'bot', html: localStrictSearch(p, docs, q) };
+  } finally {
+    btn.disabled = false;
+    renderAiMessages(p.id);
+  }
+}
+
+async function askGeminiGrounded(prop, docs, contextText, question) {
+  const apiKey = "";
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+  const systemPrompt = `あなたは「ハウジング・オークラ」の仲介会社専用サイトに搭載された「オークラ物件案内AI」です。
+以下のルールを厳守して回答してください。
+1. 提供された「選択中物件の登録資料」に明記された内容のみを根拠に回答すること。
+2. 他の物件の資料や一般知識、推測による補足は一切行わないこと。
+3. 記載がない場合や根拠を確認できない場合は、必ず「登録資料では確認できません。」と回答すること。
+4. 回答には必ず根拠となった「資料名」と「ページ番号（例：1ページ）」を明記すること。`;
+
+  const payload = {
+    contents: [{ parts: [{ text: `【選択中物件の登録資料】\n${contextText}\n\n【質問】\n${question}` }] }],
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+    generationConfig: { temperature: 0 }
+  };
+
+  let res = null;
+  for (let i = 0; i < 2; i++) {
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) break;
+    await new Promise(r => setTimeout(r, 1000 * Math.pow(2, i)));
+  }
+  if (!res || !res.ok) throw new Error('API error');
+
+  const data = await res.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+  if (!text) throw new Error('No text');
+
+  const citations = [];
+  docs.forEach(d => d.pages.forEach(pg => {
+    if (text.includes(d.name) || text.includes(`${pg.page}ページ`)) {
+      citations.push(`${d.name}（${pg.page}ページ）`);
+    }
+  }));
+
+  return `<div>${escapeHtml(text).replace(/\n/g, '<br>')}</div>` +
+    (citations.length ? `<div class="citation-box">${[...new Set(citations)].map(c => `<span class="citation-tag">根拠：${escapeHtml(c)}</span>`).join('')}</div>` : '');
+}
+
+function localStrictSearch(prop, docs, question) {
+  const clean = question.replace(/[？?。、！!をにへがはでのとやもか教えてください知りたい教えて]/g, ' ');
+  const tokens = clean.split(/\s+/).filter(t => t.length >= 2);
+  const syn = {
+    '面積': ['土地面積', '延床面積', '床面積', '地積'],
+    '接道': ['接道状況', '幅員', '公道', '区道', '間口'],
+    '用途': ['用途地域', '商業地域', '住居地域'],
+    '建ぺい': ['建ぺい率'],
+    '容積': ['容積率'],
+    '利回り': ['表面利回り', '年間賃料'],
+    '賃料': ['賃料', 'レントロール', '月額', '年額'],
+    '構造': ['構造', '鉄筋コンクリート', '鉄骨', '木造'],
+    '築年': ['築年月', '新築', '竣工'],
+    '価格': ['価格', '販売価格'],
+    '駅': ['交通', '徒歩']
+  };
+  const expanded = new Set(tokens);
+  tokens.forEach(t => Object.entries(syn).forEach(([k, arr]) => { if (t.includes(k)) arr.forEach(s => expanded.add(s)); }));
+
+  const hits = [];
+  docs.forEach(d => {
+    d.pages.forEach(pg => {
+      pg.text.split(/(?=【)|。/).map(s => s.trim()).filter(Boolean).forEach(seg => {
+        let score = 0;
+        expanded.forEach(tk => { if (seg.includes(tk)) score++; });
+        if (score > 0) hits.push({ score, docName: d.name, page: pg.page, snippet: seg });
+      });
+    });
+  });
+
+  if (!hits.length) {
+    return `<div><b>登録資料では確認できません。</b><br><span class="muted">「${escapeHtml(prop.name)}」の登録資料にはご質問に関する明記がありません。推測や一般知識による補足は行いません。</span></div>`;
+  }
+
+  hits.sort((a, b) => b.score - a.score);
+  const top = hits.slice(0, 3);
+  const lines = top.map(h => `・${escapeHtml(h.snippet)}（資料名：<b>${escapeHtml(h.docName)}</b>／<b>${h.page}ページ</b>）`);
+  const tags = [...new Set(top.map(h => `${h.docName}（${h.page}ページ）`))];
+  return `<div>${lines.join('<br>')}</div><div class="citation-box">${tags.map(t => `<span class="citation-tag">根拠：${escapeHtml(t)}</span>`).join('')}</div>`;
+}
+
+// ==========================================
+// 管理者ダッシュボード機能
+// ==========================================
+function setAdminTab(tab) {
+  currentAdminTab = tab;
+  document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
+  document.getElementById('adminTabProps').classList.toggle('hidden', tab !== 'props');
+  document.getElementById('adminTabDocs').classList.toggle('hidden', tab !== 'docs');
+  document.getElementById('adminTabInquiries').classList.toggle('hidden', tab !== 'inquiries');
+  document.getElementById('adminTabAccounts').classList.toggle('hidden', tab !== 'accounts');
+
+  if (tab === 'props') renderAdminTable();
+  if (tab === 'docs') { populateDocSelect(); renderAdminDocuments(); }
+  if (tab === 'inquiries') renderAdminInquiries();
+  if (tab === 'accounts') renderAdminAccounts();
+}
+
+function updateBadges() {
+  const unread = inquiries.filter(i => i.status === '未対応' || i.status === '日程調整中').length;
+  const uEl = document.getElementById('unreadBadge');
+  if (uEl) uEl.textContent = unread;
+
+  const pendingAcc = accounts.filter(a => a.status === 'pending').length;
+  const pEl = document.getElementById('pendingAccBadge');
+  if (pEl) {
+    pEl.textContent = `承認待ち ${pendingAcc}`;
+    pEl.classList.toggle('hidden', pendingAcc === 0);
+  }
+}
+
+// 1. 物件管理
+function addProperty() {
+  const name = document.getElementById('newName').value.trim();
+  const code = document.getElementById('newCode').value.trim();
+  if (!name || !code) {
+    showModal('入力エラー', '<p>物件名と物件コードを入力してください。</p><button class="primary" onclick="closeModal()">閉じる</button>');
+    return;
+  }
+  properties.unshift({
+    id: Math.max(0, ...properties.map(p => p.id)) + 1,
+    code,
+    name,
+    kind: document.getElementById('newKind').value,
+    status: document.getElementById('newStatus').value,
+    price: document.getElementById('newPrice').value.trim() || '個別確認',
+    address: document.getElementById('newAddress').value.trim() || '未登録',
+    area: document.getElementById('newArea').value.trim() || '—',
+    station: document.getElementById('newStation').value.trim() || '—',
+    summary: document.getElementById('newSummary').value.trim() || '管理画面から追加した物件です。'
+  });
+  ['newName', 'newCode', 'newPrice', 'newAddress', 'newArea', 'newStation', 'newSummary'].forEach(id => document.getElementById(id).value = '');
+  saveAll();
+  renderAdminTable();
+  renderList();
+  showModal('物件を追加しました', `<p>「<b>${escapeHtml(name)}</b>（${escapeHtml(code)}）」を登録しました。</p><button class="primary" onclick="closeModal()">確認</button>`);
+}
+
+function renderAdminTable() {
+  document.getElementById('adminTable').innerHTML = `
+    <table>
+      <thead><tr><th>コード</th><th>物件名</th><th>区分</th><th>価格</th><th>資料数</th><th>販売状況</th><th></th></tr></thead>
+      <tbody>
+        ${properties.map(p => `
+          <tr>
+            <td><b>${escapeHtml(p.code)}</b></td>
+            <td>${escapeHtml(p.name)}<div class="muted" style="font-size:11.5px">${escapeHtml(p.address)}</div></td>
+            <td>${escapeHtml(p.kind)}</td>
+            <td>${escapeHtml(p.price)}</td>
+            <td>${(documentsMap[p.id] || []).length}件</td>
+            <td>
+              <select style="width:auto;padding:6px 8px" onchange="changeStatus(${p.id}, this.value)">
+                <option ${p.status === '販売中' ? 'selected' : ''}>販売中</option>
+                <option ${p.status === '商談中' ? 'selected' : ''}>商談中</option>
+                <option ${p.status === '成約済み' ? 'selected' : ''}>成約済み</option>
+              </select>
+            </td>
+            <td><button class="sm danger" onclick="confirmRemoveProperty(${p.id})">削除</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function changeStatus(id, s) {
+  const p = properties.find(x => x.id === id);
+  if (p) {
+    p.status = s;
+    saveAll();
+    renderList();
+  }
+}
+
+function confirmRemoveProperty(id) {
+  const p = properties.find(x => x.id === id);
+  if (!p) return;
+  showModal('削除確認', `<p>「<b>${escapeHtml(p.name)}</b>」を一覧から削除しますか？</p><div class="actions"><button class="danger" onclick="removeProperty(${id});closeModal()">削除する</button><button onclick="closeModal()">キャンセル</button></div>`);
+}
+
+function removeProperty(id) {
+  properties = properties.filter(p => p.id !== id);
+  delete documentsMap[id];
+  if (selectedId === id) {
+    selectedId = null;
+    document.getElementById('propertyDetails').classList.add('hidden');
+    document.getElementById('aiChatPanel').classList.add('hidden');
+    document.getElementById('emptyState').classList.remove('hidden');
+    document.getElementById('selectedName').textContent = '物件を選択してください';
+    document.getElementById('selectedStatus').innerHTML = '';
+  }
+  saveAll();
+  renderAdminTable();
+  renderList();
+}
+
+// 2. 物件資料の一括登録（PDF.jsテキスト抽出）
+function populateDocSelect() {
+  const sel = document.getElementById('docProperty');
+  const prev = sel.value;
+  sel.innerHTML = properties.map(p => `<option value="${p.id}">${escapeHtml(p.name)}（${escapeHtml(p.code)}）</option>`).join('');
+  if (prev && properties.some(p => String(p.id) === prev)) sel.value = prev;
+}
+
+function renderAdminDocuments() {
+  const id = document.getElementById('docProperty').value;
+  const list = documentsMap[id] || [];
+  const root = document.getElementById('adminDocumentList');
+  if (!id) { root.innerHTML = '<div class="muted">登録物件がありません。</div>'; return; }
+  if (!list.length) { root.innerHTML = '<div class="muted">この物件には資料が登録されていません。</div>'; return; }
+
+  root.innerHTML = list.map((d, i) => `
+    <div class="doc-card">
+      <div>
+        <b>${escapeHtml(d.name)}</b>
+        <div class="muted">${escapeHtml(d.category)} ・ 全${d.pages.length}ページ ・ ${Math.max(1, Math.round(d.size / 1024))} KB</div>
+      </div>
+      <div class="row" style="gap:6px">
+        <button class="sm" onclick="previewDocument(${id}, '${d.id}')">抽出内容</button>
+        <button class="sm danger" onclick="removeDocument('${id}', ${i})">削除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+async function extractPdfTextPages(file) {
+  if (!window.pdfjsLib) {
+    return [{ page: 1, text: `【資料：${file.name}】` }];
+  }
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+  const pages = [];
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const tc = await page.getTextContent();
+    const txt = tc.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim();
+    pages.push({ page: i, text: txt || '（画像ベースPDFのため抽出テキストなし）' });
+  }
+  return pages;
+}
+
+async function addDocuments() {
+  const id = document.getElementById('docProperty').value;
+  const input = document.getElementById('docFiles');
+  const files = [...input.files];
+  if (!id) { showModal('選択エラー', '<p>対象物件を選択してください。</p><button class="primary" onclick="closeModal()">閉じる</button>'); return; }
+  if (!files.length) { showModal('選択エラー', '<p>PDFファイルを選択してください。</p><button class="primary" onclick="closeModal()">閉じる</button>'); return; }
+  if (files.some(f => f.type !== 'application/pdf' && !f.name.toLowerCase().endsWith('.pdf'))) {
+    showModal('形式エラー', '<p>PDFファイルのみ登録できます。</p><button class="primary" onclick="closeModal()">閉じる</button>');
+    return;
+  }
+
+  const btn = document.getElementById('uploadDocBtn');
+  btn.disabled = true;
+  btn.textContent = 'PDF解析・登録中...';
+
+  try {
+    const category = document.getElementById('docCategory').value;
+    documentsMap[id] = documentsMap[id] || [];
+    for (const f of files) {
+      const pages = await extractPdfTextPages(f);
+      documentsMap[id].push({
+        id: 'doc-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        name: f.name,
+        category,
+        size: f.size,
+        uploadedAt: nowString().slice(0, 10),
+        pages
+      });
+    }
+    input.value = '';
+    saveAll();
+    renderAdminDocuments();
+    renderAdminTable();
+    if (String(selectedId) === String(id)) {
+      const p = properties.find(x => String(x.id) === String(id));
+      if (p) initAiForProperty(p);
+    }
+    showModal('登録完了', `<p>${files.length}件のPDFを登録し、テキスト抽出データを「オークラ物件案内AI」へ反映しました。</p><button class="primary" onclick="closeModal()">確認</button>`);
+  } catch (e) {
+    showModal('PDF読み込みエラー', '<p>PDFの解析に失敗しました。暗号化されていないPDFを選択してください。</p><button class="primary" onclick="closeModal()">閉じる</button>');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '選択したPDFを登録';
+  }
+}
+
+function removeDocument(id, index) {
+  documentsMap[id].splice(index, 1);
+  saveAll();
+  renderAdminDocuments();
+  renderAdminTable();
+}
+
+// 3. 問い合わせ・資料請求・内見管理
+function renderAdminInquiries() {
+  const filter = document.getElementById('inqFilter').value;
+  const list = inquiries.filter(i => !filter || i.status === filter);
+  const root = document.getElementById('adminInquiriesTable');
+
+  if (!list.length) {
+    root.innerHTML = '<div class="notice">該当する問い合わせ・依頼履歴はありません。</div>';
+    return;
+  }
+
+  root.innerHTML = `
+    <table>
+      <thead><tr><th>受付ID / 日時</th><th>仲介会社</th><th>対象物件</th><th>種別 / 内容</th><th>ステータス</th><th>対応</th></tr></thead>
+      <tbody>
+        ${list.map(inq => `
+          <tr>
+            <td><b>${escapeHtml(inq.id)}</b><div class="muted" style="font-size:11.5px">${escapeHtml(inq.createdAt)}</div></td>
+            <td><b>${escapeHtml(inq.companyName)}</b><div class="muted" style="font-size:11.5px">${escapeHtml(inq.brokerId)}</div></td>
+            <td><b>${escapeHtml(inq.propertyCode)}</b><div style="font-size:12.5px">${escapeHtml(inq.propertyName)}</div></td>
+            <td><b style="color:var(--green)">${escapeHtml(inq.type)}</b><div style="font-size:12.5px">${escapeHtml(inq.detail)}</div></td>
+            <td>
+              <select style="width:auto;padding:6px 8px" onchange="updateInqStatus('${inq.id}', this.value)">
+                <option ${inq.status === '未対応' ? 'selected' : ''}>未対応</option>
+                <option ${inq.status === '日程調整中' ? 'selected' : ''}>日程調整中</option>
+                <option ${inq.status === '対応中' ? 'selected' : ''}>対応中</option>
+                <option ${inq.status === '開示済み・確定' ? 'selected' : ''}>開示済み・確定</option>
+              </select>
+            </td>
+            <td><button class="sm primary" onclick="openReplyModal('${inq.id}')">返信・承認</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function updateInqStatus(id, status) {
+  const inq = inquiries.find(i => i.id === id);
+  if (inq) {
+    inq.status = status;
+    saveAll();
+    updateBadges();
+    renderAdminInquiries();
+  }
+}
+
+function openReplyModal(id) {
+  const inq = inquiries.find(i => i.id === id);
+  if (!inq) return;
+  const msgs = inq.messages.map(m => `
+    <div class="msg-item ${m.sender === 'admin' ? 'admin' : 'broker'}" style="margin-bottom:8px">
+      <div class="msg-meta"><b>${escapeHtml(m.author)}</b><span>${escapeHtml(m.time)}</span></div>
+      <div style="white-space:pre-wrap">${escapeHtml(m.text)}</div>
+    </div>
+  `).join('');
+
+  showModal(`返信・資料開示承認：${inq.id}`, `
+    <div class="notice" style="margin-bottom:10px"><b>${escapeHtml(inq.companyName)}</b> ／ ${escapeHtml(inq.propertyName)}（${escapeHtml(inq.type)}）</div>
+    <div style="max-height:220px;overflow:auto;margin-bottom:10px">${msgs}</div>
+    <label>返信メッセージ</label>
+    <textarea id="replyInput" rows="3" placeholder="例：ご依頼ありがとうございます。資料の開示を承認いたしました。"></textarea>
+    <div class="row between" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+      <label class="check-item" style="border:none;padding:0"><input type="checkbox" id="approveNowCheck" checked> ステータスを「開示済み・確定」にする</label>
+      <button class="primary" onclick="submitAdminReply('${inq.id}')">返信を送信</button>
+    </div>
+  `);
+}
+
+function submitAdminReply(id) {
+  const inq = inquiries.find(i => i.id === id);
+  const txt = document.getElementById('replyInput').value.trim();
+  if (!inq || !txt) return;
+  inq.messages.push({ sender: 'admin', author: currentUser.company, time: nowString(), text: txt });
+  if (document.getElementById('approveNowCheck').checked) inq.status = '開示済み・確定';
+  else if (inq.status === '未対応') inq.status = '対応中';
+  saveAll();
+  updateBadges();
+  renderAdminInquiries();
+  closeModal();
+}
+
+// 4. 仲介会社アカウント管理
+function updateRegistrationPolicy(val) {
+  settings.registrationPolicy = val;
+  saveAll();
+  updateSignupPolicyNotice();
+}
+
+function renderAdminAccounts() {
+  document.getElementById('regPolicySelect').value = settings.registrationPolicy;
+  const brokers = accounts.filter(a => a.role === 'broker');
+  document.getElementById('adminAccountsTable').innerHTML = `
+    <table>
+      <thead><tr><th>会社ID</th><th>会社名 / 宅建業免許番号</th><th>担当者 / 連絡先</th><th>登録日</th><th>ステータス</th><th>操作</th></tr></thead>
+      <tbody>
+        ${brokers.map(a => {
+          const stLabel = a.status === 'active' ? '利用中' : (a.status === 'pending' ? '承認待ち' : '停止中');
+          return `
+            <tr>
+              <td><b>${escapeHtml(a.id)}</b></td>
+              <td><b>${escapeHtml(a.company)}</b><div class="muted" style="font-size:11.5px">${escapeHtml(a.license)}</div></td>
+              <td>${escapeHtml(a.contact)}<div class="muted" style="font-size:11.5px">${escapeHtml(a.email)} / ${escapeHtml(a.phone)}</div></td>
+              <td>${escapeHtml(a.createdAt)}</td>
+              <td>${badge(stLabel)}</td>
+              <td>
+                <div class="row" style="gap:6px;flex-wrap:wrap">
+                  ${a.status !== 'active' ? `<button class="sm primary" onclick="setAccountStatus('${a.id}', 'active')">承認・有効化</button>` : ''}
+                  ${a.status === 'active' ? `<button class="sm danger" onclick="setAccountStatus('${a.id}', 'suspended')">利用停止</button>` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function setAccountStatus(accId, newStatus) {
+  const acc = accounts.find(a => a.id === accId);
+  if (!acc) return;
+  acc.status = newStatus;
+  saveAll();
+  updateBadges();
+  renderAdminAccounts();
+}
+
+// デモデータリセット
+function confirmResetData() {
+  showModal('デモデータリセット', `
+    <p>物件データ・登録PDF資料・問い合わせ履歴・追加アカウントを初期状態に戻しますか？</p>
+    <div class="actions"><button class="danger" onclick="resetAllData()">初期状態に戻す</button><button onclick="closeModal()">キャンセル</button></div>
+  `);
+}
+
+function resetAllData() {
+  Object.values(KEYS).forEach(k => { if (k !== KEYS.SESSION) localStorage.removeItem(k); });
+  properties = structuredClone(SEED_PROPERTIES);
+  documentsMap = structuredClone(SEED_DOCUMENTS);
+  inquiries = structuredClone(SEED_INQUIRIES);
+  accounts = structuredClone(SEED_ACCOUNTS);
+  settings = { registrationPolicy: 'instant' };
+  aiChatsByProp = {};
+  saveAll();
+  closeModal();
+  updateBadges();
+  setAdminTab(currentAdminTab);
+}
+
+init();
+</script>
+</body>
+</html>
